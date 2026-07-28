@@ -1,0 +1,220 @@
+const express = require("express")
+const mongoose = require("mongoose")
+const cors = require('cors')
+const pdfkit = require('pdfkit')
+const path = require("path");
+const db = require("./views/db")
+const User = require("./views/user")
+const app = express()
+
+app.use(cors());
+app.use(express.json());
+
+
+// create user..
+app.post("/register",async (req, res)=>{
+    try{
+    const user = await User.create(req.body)
+    console.log(user)
+    res.json(user)
+    }catch(error){
+     console.log(error)
+     res.send({statuse:500, error:error})
+    }
+})
+
+// find user...
+app.get("/allUser",async (req, res)=>{
+    const user = await User.find({})
+    res.send(user)
+    console.log(user)
+})
+
+app.post("/generate_document/:id", async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        const PDFDocument = require("pdfkit");
+        const path = require("path");
+
+        const doc = new PDFDocument({
+            size: "A4",
+            margin: 50
+        });
+
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+            "Content-Disposition",
+            "attachment; filename=Temple_Gate_Pass.pdf"
+        );
+
+        doc.pipe(res);
+
+        // ===========================
+        // OUTER BORDER
+        // ===========================
+        doc.rect(30, 30, 535, 782)
+            .lineWidth(1.5)
+            .stroke("#1a365d");
+
+        doc.rect(35, 35, 525, 772)
+            .lineWidth(0.5)
+            .stroke("#cbd5e1");
+
+        // ===========================
+        // HEADER
+        // ===========================
+        doc.rect(36, 36, 523, 80)
+            .fill("#1a365d");
+
+        // Logo
+        doc.image(
+            path.join(__dirname, "image", "logo.png"),
+            50,
+            45,
+            {
+                width: 60
+            }
+        );
+
+        // Temple Name
+        doc.fillColor("white")
+            .font("Helvetica-Bold")
+            .fontSize(24)
+            .text("TEMPLE GATE PASS", 0, 48, {
+                align: "center"
+            });
+
+        doc.fontSize(12)
+            .font("Helvetica")
+            .text("Temple Vehicle Entry Management System", 0, 78, {
+                align: "center"
+            });
+
+        // ===========================
+        // ENTRY INFO BAR
+        // ===========================
+        doc.rect(50, 140, 495, 30)
+            .fill("#f1f5f9");
+
+        doc.fillColor("#475569")
+            .font("Helvetica-Bold")
+            .fontSize(11)
+            .text(`ENTRY TIME : ${new Date(user.entryTime).toLocaleString()}`, 60, 149);
+
+        doc.text(
+            `TOTAL PILGRIMS : ${user.totalPilgrims}`,
+            330,
+            149
+        );
+
+        // ===========================
+        // DETAILS BOX
+        // ===========================
+        doc.roundedRect(50, 190, 495, 250, 8)
+            .lineWidth(1)
+            .stroke("#94a3b8");
+
+        let y = 215;
+
+        function addRow(label, value) {
+            doc.fillColor("#1e293b")
+                .font("Helvetica-Bold")
+                .fontSize(13)
+                .text(label, 70, y);
+
+            doc.font("Helvetica")
+                .text(`: ${value}`, 220, y);
+
+            y += 40;
+        }
+
+        addRow("Driver Name", user.driverName);
+        addRow("Vehicle Number", user.vehicleNumber);
+        addRow("Vehicle Type", user.vehicleType);
+        addRow("Mobile Number", user.mobileNumber);
+        addRow("Total Pilgrims", user.totalPilgrims);
+        addRow("Entry Time", new Date(user.entryTime).toLocaleString());
+
+        // ===========================
+        // NOTICE BOX
+        // ===========================
+        doc.roundedRect(50, 470, 495, 80, 6)
+            .fill("#fef9c3");
+
+        doc.fillColor("#92400e")
+            .font("Helvetica-Bold")
+            .fontSize(13)
+            .text("IMPORTANT NOTICE", 70, 490);
+
+        doc.font("Helvetica")
+            .fontSize(11)
+            .fillColor("black")
+            .text(
+                "Please carry this Gate Pass during your temple visit.\nShow this pass at the entry gate when requested by security.",
+                70,
+                515
+            );
+
+        // ===========================
+        // SIGNATURE
+        // ===========================
+        doc.moveTo(360, 690)
+            .lineTo(520, 690)
+            .stroke("#000");
+
+        doc.fontSize(12)
+            .fillColor("black")
+            .font("Helvetica")
+            .text("Authorized Officer", 375, 700);
+
+        // ===========================
+        // FOOTER
+        // ===========================
+        doc.moveTo(50, 760)
+            .lineTo(545, 760)
+            .stroke("#94a3b8");
+
+        doc.fontSize(10)
+            .fillColor("gray")
+            .text(
+                "Generated by Temple Vehicle Entry Management System",
+                0,
+                775,
+                {
+                    align: "center"
+                }
+            );
+
+        doc.end();
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// delete
+app.delete("/delete/:id", async (req, res) => {
+    try {
+
+        await User.findByIdAndDelete(req.params.id);
+
+        res.json({
+            message: "User deleted successfully"
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            message: "Delete failed"
+        });
+    }
+});
+
+app.listen(8000, ()=>{
+    console.log("server is runing at 8000")
+})

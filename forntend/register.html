@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>चेकपोस्ट वाहन एंट्री फॉर्म | Barrier Vehicle Entry</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            /* border-top: 6px solid #1a73e8; */
+        }
+
+        .form-header {
+            background: #e84118;
+            color: #ffffff;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .form-header h2 {
+            font-size: 22px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-body {
+            padding: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333333;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-group label .optional {
+            color: #757575;
+            font-weight: normal;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        .input-group input, 
+        .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dadce0;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #202124;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+        }
+
+        .uppercase-input {
+            text-transform: uppercase;
+        }
+
+        .submit-btn {
+            background: #e84118;
+            color: #ffffff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #ba4c30;
+        }
+
+        .required-star {
+            color: #d93025;
+            margin-left: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <div class="form-header">
+            <h2>सुरक्षा बैरियर वाहन प्रविष्टि</h2>
+            <p>कृपया वाहन की सही जानकारी दर्ज करें</p>
+        </div>
+
+        <!-- HTML Form -->
+        <form class="form-body" >
+            
+            <!-- 1. Entry Time (New Field) -->
+            <div class="input-group">
+                <label for="entryTime">प्रवेश का समय (Entry Time)<span class="required-star">*</span></label>
+                <input 
+                    type="datetime-local" 
+                    id="entryTime" 
+                    name="entryTime" 
+                    required
+                >
+            </div>
+
+            <!-- 2. Vehicle Number -->
+            <div class="input-group">
+                <label for="vehicleNumber">वाहन क्रमांक (Vehicle Number)<span class="required-star">*</span></label>
+                <input 
+                    type="text" 
+                    id="vehicleNumber" 
+                    name="vehicleNumber" 
+                    placeholder=" अपना वाहन नंबर दर्ज करें" 
+                    class="uppercase-input"
+                    value=""
+                    required
+                >
+            </div>
+
+            <!-- 3. Vehicle Type -->
+            <div class="input-group">
+                <label for="vehicleType">वाहन का प्रकार (Vehicle Type)<span class="required-star">*</span></label>
+                <select id="vehicleType" name="vehicleType" required>
+                    <option value="" selected>-- प्रकार चुनें --</option>
+                    <option value="CAR" >CAR</option>
+                    <option value="JEEP">JEEP</option>
+                    <option value="BUS">BUS</option>
+                    <option value="BIKE">BIKE</option>
+                    <option value="TRACTOR">TRACTOR</option>
+                    <option value="OTHER">OTHER</option>
+                </select>
+            </div>
+
+            <!-- 4. Total Pilgrims -->
+            <div class="input-group">
+                <label for="totalPilgrims">श्रद्धालुओं की कुल संख्या<span class="required-star">*</span></label>
+                <input 
+                    type="number" 
+                    id="totalPilgrims" 
+                    name="totalPilgrims" 
+                    placeholder="संख्या दर्ज करें" 
+                    min="1" 
+                    value=""
+                    required
+                >
+            </div>
+
+            <!-- 5. Driver Name (Optional) -->
+            <div class="input-group">
+                <label for="driverName">चालक का नाम <span class="optional">(वैकल्पिक)</span></label>
+                <input 
+                    type="text" 
+                    id="driverName" 
+                    name="driverName" 
+                    placeholder="चालक का नाम लिखें"
+                    value=""
+                >
+            </div>
+
+            <!-- 6. Mobile Number (Optional) -->
+            <div class="input-group">
+                <label for="mobileNumber">मोबाइल नंबर <span class="optional">(वैकल्पिक)</span></label>
+                <input 
+                    type="tel" 
+                    id="mobileNumber" 
+                    name="mobileNumber" 
+                    placeholder="10 अंकों का नंबर" 
+                    pattern="[0-9]{10}"
+                    title="कृपया केवल 10 अंकों का मोबाइल नंबर डालें"
+                    value=""
+                >
+            </div>
+
+            <button type="submit" class="submit-btn" id="register">एंट्री सुरक्षित करें (Save Entry)</button>
+        </form>
+    </div>
+
+    <script>
+        // इस स्क्रिप्ट की मदद से 'entryTime' वाले इनपुट में वर्तमान समय अपने आप भर जाएगा
+        window.addEventListener('load', () => {
+            const now = new Date();
+            // लोकल टाइमज़ोन के अनुसार स्ट्रिंग बनाना (YYYY-MM-DDTHH:MM)
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            const currentDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+            document.getElementById('entryTime').value = currentDateTime;
+        });
+
+
+        // create new account....
+document.getElementById("register").addEventListener("click", async (e) => {
+    e.preventDefault();
+
+    try {
+        const entryTime = document.getElementById("entryTime").value;
+        const vehicleNumber = document.getElementById("vehicleNumber").value;
+        const vehicleType = document.getElementById("vehicleType").value;
+        const totalPilgrims = document.getElementById("totalPilgrims").value;
+        const driverName = document.getElementById("driverName").value;
+        const mobileNumber = document.getElementById("mobileNumber").value;
+
+        // 1. Save in MongoDB
+        const registerRes = await fetch("http://localhost:8000/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                entryTime,
+                vehicleNumber,
+                vehicleType,
+                totalPilgrims,
+                driverName,
+                mobileNumber
+            })
+        });
+
+        const user = await registerRes.json();
+
+        console.log(user); // yahan _id milega
+
+        // 2. Generate PDF
+        const pdfRes = await fetch(
+            `http://localhost:8000/generate_document/${user._id}`,
+            {
+                method: "POST"
+            }
+        );
+
+        const blob = await pdfRes.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "GatePass.pdf";
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+        console.log(error);
+    }
+});
+    </script>
+</body>
+</html>

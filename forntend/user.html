@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> सभी श्रद्धालुओं </title>
+</head>
+<style>
+ /* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#f4f7fc;
+    padding:30px;
+}
+
+/* ===========================
+        CARD CONTAINER
+=========================== */
+
+#container{
+    width:100%;
+    max-width:1400px;
+    margin:0 auto;
+
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:25px;
+}
+
+/* ===========================
+            CARD
+=========================== */
+
+.main{
+    background:#fff;
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+    transition:0.3s;
+    border-top:5px solid #d84315;
+}
+
+.main:hover{
+    transform:translateY(-8px);
+    box-shadow:0 15px 35px rgba(0,0,0,.25);
+}
+
+/* ===========================
+            TITLE
+=========================== */
+
+.main h2{
+    text-align:center;
+    color:#d84315;
+    margin-bottom:18px;
+    padding-bottom:10px;
+    border-bottom:2px solid #eee;
+    font-size:22px;
+}
+
+/* ===========================
+           DETAILS
+=========================== */
+
+.main p{
+    background:#f8f9fa;
+    padding:12px;
+    margin:10px 0;
+    border-left:5px solid #d84315;
+    border-radius:8px;
+    color:#333;
+    font-size:16px;
+    font-weight:500;
+    word-break:break-word;
+}
+
+/* ===========================
+            BUTTONS
+=========================== */
+
+.btn{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:20px;
+}
+
+.btn button{
+    flex:1;
+    min-width:100px;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    transition:.3s;
+}
+
+/* Download */
+
+.downlod_btn{
+    background:#e84118;
+}
+
+.downlod_btn:hover{
+    background:#ba4c30;
+}
+
+/* Delete */
+
+.delete_btn{
+    background:#dc3545;
+}
+
+.delete_btn:hover{
+    background:#bb2d3b;
+}
+
+/* Update */
+
+.updata_btn{
+    background:#0d6efd;
+}
+
+.updata_btn:hover{
+    background:#0b5ed7;
+}
+
+/* ===========================
+        TABLET
+=========================== */
+
+@media (max-width:992px){
+
+    #container{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+}
+
+/* ===========================
+        MOBILE
+=========================== */
+
+@media (max-width:768px){
+
+    body{
+        padding:15px;
+    }
+
+    #container{
+        grid-template-columns:1fr;
+    }
+
+    .btn{
+        flex-direction:column;
+    }
+
+    .btn button{
+        width:100%;
+    }
+
+}
+
+/* ===========================
+      SMALL MOBILE
+=========================== */
+
+@media (max-width:480px){
+
+    .main{
+        padding:15px;
+    }
+
+    .main h2{
+        font-size:18px;
+    }
+
+    .main p{
+        font-size:14px;
+    }
+
+}
+</style>
+<body>
+    <div id="container">
+
+    </div>
+    <script>
+        async function alluaer(){
+            try{
+             const res = await fetch(`http://localhost:8000/allUser`)
+             const data = await res.json()
+             console.log("res", res)
+             console.log("data", data)
+             data.forEach(element => {
+                container.innerHTML +=`
+                <div class="main"> 
+                    <h2> ${element.driverName} </h2>
+                    <p>vehicleNumber: ${element.vehicleNumber} </p>
+                    <p>mobileNumber: ${element.mobileNumber} </p>
+                    <p>totalPilgrims: ${element.totalPilgrims} </p>
+                    <p>entryTime: ${element.entryTime} </p>
+                    <p>vehicleType: ${element.vehicleType} </p>
+                    <div class="btn">
+                         
+                         <button class="downlod_btn" data-id="${element._id}" >Downlode Gate Pass</button>
+                         <button class="delete_btn" data-id="${element._id}" >Delete</button>
+                         
+                         
+                    </div>
+                </div>
+                `
+             });
+            }catch(error){
+                console.log(error)
+            }
+        }
+        window.onload = alluaer
+
+        document.addEventListener("click", async (e) => {
+    if (e.target.classList.contains("downlod_btn")) {
+
+        const id = e.target.dataset.id;
+
+        const response = await fetch(
+            `http://localhost:8000/generate_document/${id}`,
+            {
+                method: "POST"
+            }
+        );
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "GatePass.pdf";
+        a.click();
+
+        URL.revokeObjectURL(url);
+    }
+});
+
+// delete user
+document.addEventListener("click", async (e) => {
+
+    if (e.target.classList.contains("delete_btn")) {
+
+        const isConfirm = confirm("Are you sure you want to delete this record?");
+
+        if (!isConfirm) {
+            return; // User clicked Cancel
+        }
+
+        const id = e.target.dataset.id;
+
+        try {
+
+            const response = await fetch(`http://localhost:8000/delete/${id}`, {
+                method: "DELETE"
+            });
+
+            const result = await response.json();
+
+            alert(result.message);
+
+            // Remove deleted card from UI
+            e.target.closest(".main").remove();
+
+        } catch (error) {
+            console.log(error);
+            alert("Something went wrong!");
+        }
+
+    }
+
+});
+    </script>
+</body>
+</html>
